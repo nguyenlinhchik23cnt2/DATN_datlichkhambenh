@@ -40,10 +40,7 @@ public class KhamBenhService {
         this.nguoiDung = nguoiDung;
     }
 
-    /**
-     * Bác sĩ ghi nhận kết quả khám và kê đơn thuốc.
-     * Chỉ bác sĩ được phân công hoặc Admin mới được thực hiện.
-     */
+    
     @Transactional
     public Map<String, Object> hoanThanhKhamBenh(KhamBenhRequest req) {
 

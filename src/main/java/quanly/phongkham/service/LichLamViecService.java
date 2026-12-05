@@ -17,7 +17,7 @@ import java.util.Optional;
 @Service
 public class LichLamViecService {
 
-    // Các trạng thái được tính là "đang chiếm giờ" (phải giống LichHenService)
+    
     private static final List<String> TRANG_THAI_CHIEM_GIO =
             List.of("ChoDuyet", "DaDuyet", "HoanThanh");
 
@@ -81,14 +81,7 @@ public class LichLamViecService {
         );
     }
 
-    /**
-     * Tính danh sách slot 30 phút của một bác sĩ trong ngày.
-     * Nếu bác sĩ CHƯA CÓ ca nào trong ngày, tự tạo ca mặc định
-     * (sáng 08:00-11:30, chiều 13:30-17:00).
-     *
-     * Việc tạo ca được bảo vệ bằng khóa dòng bác sĩ + kiểm tra lại,
-     * nên nhiều request cùng lúc chỉ tạo ca một lần.
-     */
+    
     @Transactional
     public List<KhungGioSlotDTO> getAvailableSlots(
             Integer maBacSi,
@@ -142,10 +135,7 @@ public class LichLamViecService {
         return result;
     }
 
-    /**
-     * Khóa dòng bác sĩ, kiểm tra lại, rồi mới tạo ca mặc định.
-     * Chỉ tạo khi bác sĩ không có ca nào trong ngày (kể cả ca đã tắt).
-     */
+    
     private List<LichLamViec> taoCaMacDinhNeuChuaCo(
             Integer maBacSi,
             LocalDate ngayLamViec) {

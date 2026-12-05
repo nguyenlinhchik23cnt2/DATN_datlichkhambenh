@@ -62,9 +62,7 @@ public class BacSiService {
         );
     }
 
-    /**
-     * Lay danh sach bac si kem thong tin chi tiet (Chuyen khoa, Email, So dien thoai)
-     */
+    
     public List<BacSiChiTietDTO> getDanhSachChiTiet(Integer maChuyenKhoa) {
         List<BacSi> bacSiList;
         if (maChuyenKhoa != null) {
@@ -110,9 +108,7 @@ public class BacSiService {
         return result;
     }
 
-    /**
-     * Admin tao dong thoi TaiKhoan va ho so BacSi
-     */
+   
     @Transactional
     public BacSiChiTietDTO taoBacSiMoi(TaoBacSiRequest req) {
         if (taiKhoanRepository.existsByTenDangNhap(req.getTenDangNhap())) {

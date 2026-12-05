@@ -36,9 +36,7 @@ public class ThongKeService {
         this.lichLamViecRepository = lichLamViecRepository;
     }
 
-    /**
-     * Thong ke tong quan cho Admin Dashboard
-     */
+    
     public ThongKeTongQuanDTO getTongQuan() {
         return ThongKeTongQuanDTO.builder()
                 .tongBacSi(bacSiRepository.count())
@@ -52,11 +50,7 @@ public class ThongKeService {
                 .build();
     }
 
-    /**
-     * Thong ke so luong benh nhan kham theo 12 thang trong nam.
-     * Chi tinh cac lich hen da kham xong (HoanThanh) va tinh theo NGAY KHAM
-     * (LichLamViec.NgayLamViec), khong phai ngay dat lich.
-     */
+    
     public List<ThongKeTheoThangDTO> getThongKeTheoThang(int nam) {
         List<LichHen> allLichHen = lichHenRepository.findAll();
 
@@ -86,10 +80,7 @@ public class ThongKeService {
         return result;
     }
 
-    /**
-     * Thong ke so luong luot kham theo tung Chuyen khoa.
-     * Chi tinh cac lich hen da kham xong (HoanThanh).
-     */
+    
     public List<ThongKeChuyenKhoaDTO> getThongKeTheoChuyenKhoa(LocalDate tuNgay, LocalDate denNgay) {
         List<ChuyenKhoa> chuyenKhoaList = chuyenKhoaRepository.findAll();
         List<BacSi> bacSiList = bacSiRepository.findAll();

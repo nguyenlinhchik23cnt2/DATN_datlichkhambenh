@@ -113,10 +113,7 @@ public class LichHenService {
         );
     }
 
-    /**
-     * Danh sách giờ bắt đầu đã có người đặt trong một ca,
-     * để frontend làm mờ/disable các khung giờ này.
-     */
+    
     public List<LocalTime> getGioDaDat(Integer maLich) {
         return repository.findGioDaDat(maLich, TRANG_THAI_CHIEM_GIO);
     }
@@ -167,9 +164,7 @@ public class LichHenService {
             );
         }
 
-        // Kiểm tra bác sĩ phụ trách ca làm việc.
-        // KHÓA dòng bác sĩ: các request đặt lịch cùng bác sĩ phải xếp hàng,
-        // kể cả khi bác sĩ có nhiều ca trong ngày (chống race condition)
+        
         BacSi bacSi = bacSiRepository.findByIdForUpdate(ca.getMaBacSi())
                 .orElseThrow(() ->
                         new IllegalArgumentException(
@@ -339,10 +334,7 @@ public class LichHenService {
         return repository.save(lh);
     }
 
-    // =========================
-    // ĐỔI TRẠNG THÁI (CÓ KIỂM TRA TRÙNG GIỜ)
-    // Controller PATCH /{id}/trang-thai nên gọi hàm này
-    // =========================
+    
 
     @Transactional
     public LichHen capNhatTrangThai(Integer id, String trangThaiMoi) {

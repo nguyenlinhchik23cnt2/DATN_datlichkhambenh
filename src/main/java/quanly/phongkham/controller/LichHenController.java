@@ -20,7 +20,7 @@ import java.util.Optional;
 @CrossOrigin(origins = "http://localhost:5173")
 public class LichHenController {
 
-    // Múi giờ Việt Nam: tránh lệch ngày khi server chạy UTC
+    
     private static final ZoneId ZONE_VN = ZoneId.of("Asia/Ho_Chi_Minh");
 
     private final LichHenService service;
@@ -37,10 +37,7 @@ public class LichHenController {
         return service.getAll();
     }
 
-    /**
-     * Bác sĩ chỉ xem lịch hẹn của chính mình.
-     * Nếu không truyền ngày thì mặc định lấy ngày hiện tại (giờ Việt Nam).
-     */
+   
     @GetMapping("/bac-si-cua-toi")
     public ResponseEntity<?> getLichBacSiCuaToi(
             @RequestParam(required = false)
@@ -102,10 +99,7 @@ public class LichHenController {
         return ResponseEntity.ok(service.getLichSuKham(maBenhNhan));
     }
 
-    /**
-     * Bác sĩ / tiếp tân / admin xem được của mọi bệnh nhân;
-     * bệnh nhân chỉ xem được dữ liệu của chính mình.
-     */
+    
     private boolean biChanXemDuLieuBenhNhan(Integer maBenhNhan) {
         return !nguoiDung.laNhanVien() && !nguoiDung.laChuSoHuuBenhNhan(maBenhNhan);
     }
@@ -122,7 +116,7 @@ public class LichHenController {
     
     @PostMapping("/dat-lich")
     public ResponseEntity<?> datLichKham(@Valid @RequestBody DatLichHenRequest request) {
-        // Lấy mã bệnh nhân từ tài khoản đang đăng nhập, không tin giá trị client gửi lên
+       
     Integer maBn = nguoiDung.maBenhNhan().orElse(null);
 
     if (maBn == null) {

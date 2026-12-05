@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useAuth } from "../context/AuthContext"; // chỉnh lại đường dẫn cho đúng dự án
 import "./ChatbotWidget.css";
 
 // Địa chỉ backend Spring Boot. Đổi nếu bạn dùng cổng khác hoặc proxy của Vite.
@@ -10,6 +11,38 @@ const LOI_CHAO =
   "Xin chào! Mình là trợ lý ảo của phòng khám. Bạn hãy mô tả triệu chứng đang gặp, mình sẽ gợi ý chuyên khoa phù hợp để bạn đặt lịch khám.";
 
 const GOI_Y_NHANH = ["Đau đầu, chóng mặt vài ngày nay", "Ho kéo dài, khó thở", "Đau bụng sau khi ăn"];
+
+// Trang đặt lịch của hệ thống. Widget thêm query: chuyenKhoa, bacSi, maLich, ngay (yyyy-MM-dd), gio, gioKetThuc (HH:mm)
+const DAT_LICH_URL = import.meta.env.VITE_BOOKING_URL || "/dat-lich";
+
+function linkDatLich(maChuyenKhoa, maBacSi, kg) {
+  const q = new URLSearchParams();
+  if (maChuyenKhoa != null) q.set("chuyenKhoa", maChuyenKhoa);
+  if (maBacSi != null) q.set("bacSi", maBacSi);
+  if (kg) {
+    q.set("maLich", kg.maLich); // LichLamViec.MaLich
+    q.set("ngay", kg.ngay);
+    q.set("gio", kg.gio);
+    q.set("gioKetThuc", kg.gioKetThuc);
+  }
+  return `${DAT_LICH_URL}?${q}`;
+}
+
+function nhanKhungGio(kg) {
+  const homNay = new Date();
+  const ngayMai = new Date();
+  ngayMai.setDate(homNay.getDate() + 1);
+  const iso = (d) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  let ngay;
+  if (kg.ngay === iso(homNay)) ngay = "Hôm nay";
+  else if (kg.ngay === iso(ngayMai)) ngay = "Ngày mai";
+  else {
+    const [, m, d] = kg.ngay.split("-");
+    ngay = `${d}/${m}`;
+  }
+  return `${ngay} · ${kg.gio}`;
+}
 
 function gio() {
   return new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
@@ -26,10 +59,26 @@ function docPhanHoi(data) {
     data?.message ||
     "Mình chưa có nhận định cho mô tả này. Bạn thử nói rõ hơn nhé.";
   const chuyenKhoa = data?.tenChuyenKhoaGoiY || data?.chuyenKhoaGoiY?.tenChuyenKhoa || null;
-  return { text, chuyenKhoa };
+  const maChuyenKhoa = data?.maChuyenKhoaGoiY ?? null;
+  const bacSi = Array.isArray(data?.bacSiGoiY) ? data.bacSiGoiY : [];
+  return { text, chuyenKhoa, maChuyenKhoa, bacSi };
 }
 
+/**
+ * Wrapper xuất ra ngoài.
+ * Mỗi tài khoản có một key riêng: khi đăng nhập/đăng xuất/đổi tài khoản, key đổi
+ * -> React gỡ ChatbotInner cũ và tạo bản mới, nên toàn bộ lịch sử chat, ô nhập,
+ * trạng thái mở/đóng đều được reset sạch.
+ */
 export default function ChatbotWidget() {
+  const { user } = useAuth() || {};
+  const userKey =
+    user?.maTaiKhoan ?? user?.maBenhNhan ?? user?.tenDangNhap ?? "guest";
+
+  return <ChatbotInner key={userKey} />;
+}
+
+function ChatbotInner() {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -39,6 +88,11 @@ export default function ChatbotWidget() {
   const cuoiRef = useRef(null);
   const oNhapRef = useRef(null);
   const idRef = useRef(1);
+  const abortRef = useRef(null);
+
+  // Widget bị gỡ (đổi tài khoản / đăng xuất): hủy request đang chạy dở
+  // để câu trả lời của tài khoản cũ không chèn vào chat mới.
+  useEffect(() => () => abortRef.current?.abort(), []);
 
   // Tự cuộn xuống tin nhắn mới nhất
   useEffect(() => {
@@ -65,16 +119,22 @@ export default function ChatbotWidget() {
     setInput("");
     setLoading(true);
 
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     try {
       const res = await fetch(ENDPOINT, {
         method: "POST",
         credentials: "include", // gửi kèm session nếu bệnh nhân đã đăng nhập
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ noiDungTrieuChung: text }),
+        signal: controller.signal,
       });
 
       const contentType = res.headers.get("content-type") || "";
       const data = contentType.includes("json") ? await res.json() : await res.text();
+
+      if (controller.signal.aborted) return;
 
       if (!res.ok) {
         themTinNhan({
@@ -83,17 +143,18 @@ export default function ChatbotWidget() {
           text: data?.message || "Hệ thống đang bận. Bạn vui lòng thử lại sau ít phút.",
         });
       } else {
-        const { text: traLoi, chuyenKhoa } = docPhanHoi(data);
-        themTinNhan({ role: "ai", text: traLoi, chuyenKhoa });
+        const { text: traLoi, chuyenKhoa, maChuyenKhoa, bacSi } = docPhanHoi(data);
+        themTinNhan({ role: "ai", text: traLoi, chuyenKhoa, maChuyenKhoa, bacSi });
       }
-    } catch {
+    } catch (err) {
+      if (err?.name === "AbortError") return; // widget đã bị gỡ, bỏ qua
       themTinNhan({
         role: "ai",
         error: true,
         text: "Không kết nối được máy chủ. Bạn kiểm tra mạng rồi gửi lại nhé.",
       });
     } finally {
-      setLoading(false);
+      if (!controller.signal.aborted) setLoading(false);
     }
   }
 
@@ -134,6 +195,35 @@ export default function ChatbotWidget() {
                   <p>{m.text}</p>
                   {m.chuyenKhoa && (
                     <div className="cb-tag">Chuyên khoa gợi ý: {m.chuyenKhoa}</div>
+                  )}
+                  {m.chuyenKhoa && m.bacSi?.length > 0 && (
+                    <div className="cb-doctors">
+                      <div className="cb-doctors-title">Bác sĩ còn lịch trống gần nhất</div>
+                      {m.bacSi.map((bs) => (
+                        <div className="cb-doc" key={bs.maBacSi}>
+                          <div className="cb-doc-name">{[bs.hocVi, bs.tenBacSi].filter(Boolean).join(" ")}</div>
+                          <div className="cb-slots">
+                            {bs.khungGio.map((kg) => (
+                              <a
+                                key={`${kg.ngay}-${kg.gio}`}
+                                className="cb-slot"
+                                href={linkDatLich(m.maChuyenKhoa, bs.maBacSi, kg)}
+                              >
+                                {nhanKhungGio(kg)}
+                              </a>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                      <a className="cb-more" href={linkDatLich(m.maChuyenKhoa)}>
+                        Xem thêm lịch khác
+                      </a>
+                    </div>
+                  )}
+                  {m.chuyenKhoa && !m.bacSi?.length && (
+                    <a className="cb-more" href={linkDatLich(m.maChuyenKhoa)}>
+                      Đặt lịch khám chuyên khoa này
+                    </a>
                   )}
                 </div>
                 <time>{m.time}</time>

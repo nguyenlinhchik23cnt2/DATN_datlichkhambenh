@@ -110,7 +110,7 @@ public class TaiKhoanService {
             return Optional.empty();
         }
 
-        // Kiểm tra mật khẩu BCrypt.
+       
         if (isBCryptHash(currentHash)) {
             if (passwordEncoder.matches(rawPassword, currentHash)) {
                 return Optional.of(user);
@@ -119,8 +119,7 @@ public class TaiKhoanService {
             return Optional.empty();
         }
 
-        // Tương thích với tài khoản cũ đang lưu mật khẩu dạng văn bản.
-        // Khi đăng nhập đúng, tự động chuyển sang BCrypt.
+       
         if (currentHash.equals(rawPassword)) {
             user.setMatKhau(passwordEncoder.encode(rawPassword));
             repository.save(user);
@@ -252,10 +251,10 @@ public class TaiKhoanService {
         tk.setTrangThai(true);
         tk.setNgayTao(LocalDateTime.now());
 
-        // save() tự động mã hóa mật khẩu BCrypt.
+      
         TaiKhoan savedTk = save(tk);
 
-        // Tạo hồ sơ bệnh nhân liên kết với tài khoản.
+       
         BenhNhan bn = new BenhNhan();
 
         bn.setMaTaiKhoan(savedTk.getMaTaiKhoan());
@@ -282,7 +281,7 @@ public class TaiKhoanService {
                 .build();
     }
 
-    // ================= CHUYỂN ĐỔI RESPONSE =================
+   
 
     public DangNhapResponse toDangNhapResponse(
             TaiKhoan tk,
@@ -321,7 +320,7 @@ public class TaiKhoanService {
         return builder.build();
     }
 
-    // ================= KIỂM TRA MẬT KHẨU BCRYPT =================
+   
 
     public boolean isBCryptHash(String password) {
 

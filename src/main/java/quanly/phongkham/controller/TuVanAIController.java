@@ -19,7 +19,7 @@ public class TuVanAIController {
         this.service = service;
     }
 
-    // Công khai (permitAll) - widget chat gọi endpoint này
+
     @PostMapping("/phan-tich")
     public ResponseEntity<?> phanTich(@RequestBody PhanTichRequest request) {
         try {
@@ -32,7 +32,7 @@ public class TuVanAIController {
         }
     }
 
-    // Bệnh nhân xem lại lịch sử của mình
+    
     @GetMapping("/cua-toi")
     public ResponseEntity<?> cuaToi() {
         return ResponseEntity.ok(service.lichSuCuaToi());

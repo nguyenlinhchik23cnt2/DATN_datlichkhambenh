@@ -43,7 +43,7 @@ public class TaiKhoanController {
         this.securityContextRepository = securityContextRepository;
     }
 
-    // ================= KIỂM TRA QUYỀN =================
+   
 
     private Authentication authentication() {
         return SecurityContextHolder.getContext().getAuthentication();
@@ -87,7 +87,7 @@ public class TaiKhoanController {
                 .body(Map.of("message", message));
     }
 
-    // ================= LẤY THÔNG TIN TÀI KHOẢN =================
+    
 
     @GetMapping
     public ResponseEntity<?> getAll() {
@@ -193,7 +193,7 @@ public class TaiKhoanController {
         return dangNhap(request, httpRequest, httpResponse);
     }
 
-    // ================= ĐĂNG XUẤT =================
+    
 
     @PostMapping("/dang-xuat")
     public ResponseEntity<?> dangXuat(
@@ -212,7 +212,7 @@ public class TaiKhoanController {
         );
     }
 
-    // ================= ĐĂNG KÝ BỆNH NHÂN =================
+   
 
     @PostMapping("/dang-ky")
     public ResponseEntity<?> dangKy(
@@ -251,7 +251,7 @@ public class TaiKhoanController {
         return dangKy(request, httpRequest, httpResponse);
     }
 
-    // ================= LƯU PHIÊN ĐĂNG NHẬP =================
+    
 
     private boolean luuPhienDangNhap(
             TaiKhoan user,
@@ -309,7 +309,7 @@ public class TaiKhoanController {
         return true;
     }
 
-    // ================= TẠO TÀI KHOẢN =================
+    
 
     @PostMapping
     public ResponseEntity<?> create(
@@ -334,7 +334,7 @@ public class TaiKhoanController {
                     .body(Map.of("message", "Email đã tồn tại!"));
         }
 
-        // Tài khoản tạo từ API công khai chỉ được mang vai trò BenhNhan.
+       
         if (!laAdmin()) {
             taiKhoan.setVaiTro("BenhNhan");
         }
@@ -344,7 +344,7 @@ public class TaiKhoanController {
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
 
-    // ================= CẬP NHẬT TÀI KHOẢN =================
+    
 
     @PutMapping("/{id}")
     public ResponseEntity<?> update(
@@ -365,7 +365,7 @@ public class TaiKhoanController {
 
         taiKhoan.setMaTaiKhoan(id);
 
-        // Không thay đổi mật khẩu nếu không gửi mật khẩu mới.
+       
         if (taiKhoan.getMatKhau() == null
                 || taiKhoan.getMatKhau().isBlank()) {
             taiKhoan.setMatKhau(existing.getMatKhau());
@@ -379,8 +379,7 @@ public class TaiKhoanController {
         return ResponseEntity.ok(service.save(taiKhoan));
     }
 
-    // ================= ĐỔI MẬT KHẨU =================
-
+    
     @PutMapping("/{id}/doi-mat-khau")
     public ResponseEntity<?> doiMatKhau(
             @PathVariable Integer id,

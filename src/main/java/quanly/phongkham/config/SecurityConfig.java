@@ -143,15 +143,15 @@ public class SecurityConfig {
 
         http
 
-            // Không sử dụng CSRF trong cấu hình hiện tại
+           
             .csrf(csrf -> csrf.disable())
 
-            // CORS cho ReactJS
+           
             .cors(cors -> cors.configurationSource(
                     corsConfigurationSource()
             ))
 
-            // Sử dụng session đăng nhập
+            
             .sessionManagement(session -> session
                     .sessionCreationPolicy(
                             SessionCreationPolicy.IF_REQUIRED
@@ -164,7 +164,7 @@ public class SecurityConfig {
                     )
             )
 
-            // Xử lý lỗi đăng nhập và phân quyền
+          
             .exceptionHandling(handling -> handling
 
                     .authenticationEntryPoint((request, response, ex) -> {
@@ -198,7 +198,7 @@ public class SecurityConfig {
                     })
             )
 
-            // Tắt trang đăng nhập mặc định của Spring Security
+            
             .formLogin(form -> form.disable())
             .httpBasic(basic -> basic.disable())
             .logout(logout -> logout.disable())
@@ -211,7 +211,7 @@ public class SecurityConfig {
                     // 1. ĐĂNG NHẬP / ĐĂNG KÝ / ĐĂNG XUẤT
                     // -----------------------------------------
 
-                    // Đăng xuất luôn thành công, kể cả khi phiên đã hết hạn
+        
                     .requestMatchers(HttpMethod.POST,
                             "/api/tai-khoan/dang-nhap",
                             "/api/tai-khoan/login",
@@ -222,9 +222,7 @@ public class SecurityConfig {
                             "/api/benh-nhan/dang-ky"
                     ).permitAll()
 
-                    // Lấy thông tin tài khoản của phiên hiện tại (mọi vai trò).
-                    // PHẢI đặt trước rule GET "/api/tai-khoan/*" của Admin ở mục 11.
-                    // Chưa đăng nhập thì trả 401 qua authenticationEntryPoint.
+                  
                     .requestMatchers(HttpMethod.GET,
                             "/api/tai-khoan/me"
                     ).authenticated()
@@ -260,7 +258,7 @@ public class SecurityConfig {
                     // 4. LỊCH LÀM VIỆC
                     // -----------------------------------------
 
-                    // Mọi người được xem lịch làm việc
+                   
                     .requestMatchers(HttpMethod.GET,
                             "/api/lich-lam-viec/**"
                     ).permitAll()
@@ -304,16 +302,15 @@ public class SecurityConfig {
                             "/api/lich-hen/ma-dat-lich/*"
                     ).permitAll()
 
-                    // Bệnh nhân, Tiếp tân, Admin xem lịch theo bệnh nhân
+                
                     .requestMatchers(HttpMethod.GET,
                             "/api/lich-hen/benh-nhan/**"
                     ).hasAnyAuthority(
                             "BenhNhan", "TiepTan", "Admin"
                     )
 
-                                       // Xóa lịch hẹn: bệnh nhân (chỉ lịch quá hạn của chính mình),
-                    // tiếp tân, admin. Quyền sở hữu và điều kiện xóa được kiểm tra
-                    // trong LichHenController / LichHenService
+                                       
+                    
                     .requestMatchers(HttpMethod.DELETE,
                             "/api/lich-hen/*"
                     ).hasAnyAuthority(
@@ -322,8 +319,6 @@ public class SecurityConfig {
 
                     // Tiếp tân và Admin xem toàn bộ lịch
 
-                    // Các API GET lịch hẹn còn lại
-                    // Chỉ Tiếp tân và Admin được sử dụng
                     .requestMatchers(HttpMethod.GET,
                             "/api/lich-hen/**"
                     ).hasAnyAuthority(
@@ -377,7 +372,7 @@ public class SecurityConfig {
                     // 10. KHÁM BỆNH
                     // -----------------------------------------
 
-                    // Bác sĩ và Admin được lưu kết quả khám
+                    
                     .requestMatchers(HttpMethod.POST,
                             "/api/kham-benh/hoan-thanh"
                     ).hasAnyAuthority(
