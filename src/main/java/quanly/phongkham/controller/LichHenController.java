@@ -31,7 +31,7 @@ public class LichHenController {
         this.nguoiDung = nguoiDung;
     }
 
-    // Tiếp tân / Admin xem toàn bộ lịch (SecurityConfig đã giới hạn quyền)
+    // Tiếp tân / Admin xem toàn bộ lịch 
     @GetMapping
     public List<LichHen> getAll() {
         return service.getAll();

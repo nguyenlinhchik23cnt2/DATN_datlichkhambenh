@@ -11,4 +11,5 @@ public interface DonThuocRepository
         extends JpaRepository<DonThuoc, Integer> {
 
     List<DonThuoc> findByMaKetQua(Integer maKetQua);
+    
 }

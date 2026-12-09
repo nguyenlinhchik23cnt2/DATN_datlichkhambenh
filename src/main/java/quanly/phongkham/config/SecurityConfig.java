@@ -378,6 +378,10 @@ public class SecurityConfig {
                     ).hasAnyAuthority(
                             "BacSi", "Admin"
                     )
+                    .requestMatchers(HttpMethod.GET,
+        "/api/kham-benh/bac-si-cua-toi",
+        "/api/kham-benh/benh-nhan/*/ho-so"
+).hasAuthority("BacSi")
 
 
                     // -----------------------------------------
