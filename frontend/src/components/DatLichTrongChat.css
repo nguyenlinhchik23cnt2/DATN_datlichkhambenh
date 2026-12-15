@@ -1,0 +1,15 @@
+.dl-phieu { margin-top: 10px; padding-top: 10px; border-top: 2px dashed #94a3b8; font-size: 13px; }
+.dl-gio strong { font-size: 16px; }
+.dl-phieu label { display: block; margin-top: 8px; }
+.dl-phieu textarea { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; padding: 6px 8px;
+  font: inherit; border: 1px solid #94a3b8; border-radius: 6px; resize: vertical; }
+.dl-nut { display: flex; gap: 8px; margin-top: 8px; }
+.dl-nut button, .dl-nut a { padding: 7px 14px; font: inherit; border: 1px solid #94a3b8; border-radius: 6px;
+  background: #fff; color: #0f172a; cursor: pointer; text-decoration: none; }
+.dl-nut .dl-chinh { background: var(--cb-main, #2a86be); border-color: var(--cb-main, #2a86be); color: #fff; }
+.dl-nut button:disabled { opacity: 0.6; cursor: default; }
+.dl-loi { margin-top: 6px; color: #b91c1c; }
+.dl-xong { margin-top: 8px; font-weight: 600; color: var(--cb-main, #2a86be); }
+button.cb-slot { font-family: inherit; cursor: pointer; }
+button.cb-slot[aria-pressed="true"] { outline: 2px solid var(--cb-main, #2a86be); }
+button.cb-slot:disabled { opacity: 0.5; cursor: default; }

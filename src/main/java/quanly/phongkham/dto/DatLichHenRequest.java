@@ -1,5 +1,5 @@
 package quanly.phongkham.dto;
-   // import java.time.LocalDate;
+
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -13,7 +13,7 @@ import java.time.LocalTime;
 @Builder
 public class DatLichHenRequest {
 
-    @NotNull(message = "Vui lòng chọn bệnh nhân!")
+    // Controller tự gán từ tài khoản đăng nhập nên không kiểm tra @NotNull
     private Integer maBenhNhan;
 
     @NotNull(message = "Vui lòng chọn ca làm việc!")
@@ -31,7 +31,4 @@ public class DatLichHenRequest {
 
     @Size(max = 100, message = "Tên bệnh nhân tối đa 100 ký tự!")
     private String tenBenhNhan;
-
-    
 }
-

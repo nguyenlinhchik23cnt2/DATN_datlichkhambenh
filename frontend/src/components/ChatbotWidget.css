@@ -240,3 +240,23 @@
 @media (prefers-reduced-motion: reduce) {
   .cb-panel, .cb-typing span, .cb-fab { animation: none; transition: none; }
 }
+.cb-emergency {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  border: 2px solid #dc2626;
+  border-radius: 10px;
+  background: #fef2f2;
+  color: #991b1b;
+}
+.cb-emergency a {
+  padding: 8px;
+  border-radius: 8px;
+  background: #dc2626;
+  color: #fff;
+  text-align: center;
+  font-weight: 700;
+  text-decoration: none;
+}

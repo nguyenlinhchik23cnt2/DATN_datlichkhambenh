@@ -1,30 +1,24 @@
 import { useEffect, useRef, useState } from "react";
-import { useAuth } from "../context/AuthContext"; // chỉnh lại đường dẫn cho đúng dự án
+import { useAuth } from "../context/AuthContext";
+import DatLichTrongChat from "./DatLichTrongChat";
 import "./ChatbotWidget.css";
 
-// Địa chỉ backend Spring Boot. Đổi nếu bạn dùng cổng khác hoặc proxy của Vite.
+
 const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:8080";
 const ENDPOINT = `${API_BASE}/api/tu-van-ai/phan-tich`;
-const GIOI_HAN_KY_TU = 2000; // khớp với length = 2000 của TuVanAI.noiDungTrieuChung
+const GIOI_HAN_KY_TU = 2000; 
 
 const LOI_CHAO =
   "Xin chào! Mình là trợ lý ảo của phòng khám. Bạn hãy mô tả triệu chứng đang gặp, mình sẽ gợi ý chuyên khoa phù hợp để bạn đặt lịch khám.";
 
 const GOI_Y_NHANH = ["Đau đầu, chóng mặt vài ngày nay", "Ho kéo dài, khó thở", "Đau bụng sau khi ăn"];
 
-// Trang đặt lịch của hệ thống. Widget thêm query: chuyenKhoa, bacSi, maLich, ngay (yyyy-MM-dd), gio, gioKetThuc (HH:mm)
+
 const DAT_LICH_URL = import.meta.env.VITE_BOOKING_URL || "/dat-lich";
 
-function linkDatLich(maChuyenKhoa, maBacSi, kg) {
+function linkDatLich(maChuyenKhoa) {
   const q = new URLSearchParams();
   if (maChuyenKhoa != null) q.set("chuyenKhoa", maChuyenKhoa);
-  if (maBacSi != null) q.set("bacSi", maBacSi);
-  if (kg) {
-    q.set("maLich", kg.maLich); // LichLamViec.MaLich
-    q.set("ngay", kg.ngay);
-    q.set("gio", kg.gio);
-    q.set("gioKetThuc", kg.gioKetThuc);
-  }
   return `${DAT_LICH_URL}?${q}`;
 }
 
@@ -48,7 +42,7 @@ function gio() {
   return new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
 }
 
-// Backend có thể trả về nhiều dạng; lấy phần văn bản và chuyên khoa gợi ý nếu có.
+
 function docPhanHoi(data) {
   if (typeof data === "string") return { text: data };
   const text =
@@ -61,15 +55,11 @@ function docPhanHoi(data) {
   const chuyenKhoa = data?.tenChuyenKhoaGoiY || data?.chuyenKhoaGoiY?.tenChuyenKhoa || null;
   const maChuyenKhoa = data?.maChuyenKhoaGoiY ?? null;
   const bacSi = Array.isArray(data?.bacSiGoiY) ? data.bacSiGoiY : [];
-  return { text, chuyenKhoa, maChuyenKhoa, bacSi };
+  const canCapCuu = data?.canCapCuu === true;
+  return { text, chuyenKhoa, maChuyenKhoa, bacSi, canCapCuu };
 }
 
-/**
- * Wrapper xuất ra ngoài.
- * Mỗi tài khoản có một key riêng: khi đăng nhập/đăng xuất/đổi tài khoản, key đổi
- * -> React gỡ ChatbotInner cũ và tạo bản mới, nên toàn bộ lịch sử chat, ô nhập,
- * trạng thái mở/đóng đều được reset sạch.
- */
+
 export default function ChatbotWidget() {
   const { user } = useAuth() || {};
   const userKey =
@@ -79,6 +69,7 @@ export default function ChatbotWidget() {
 }
 
 function ChatbotInner() {
+  const { user } = useAuth() || {};
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -90,16 +81,15 @@ function ChatbotInner() {
   const idRef = useRef(1);
   const abortRef = useRef(null);
 
-  // Widget bị gỡ (đổi tài khoản / đăng xuất): hủy request đang chạy dở
-  // để câu trả lời của tài khoản cũ không chèn vào chat mới.
+ 
   useEffect(() => () => abortRef.current?.abort(), []);
 
-  // Tự cuộn xuống tin nhắn mới nhất
+
   useEffect(() => {
     cuoiRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [messages, loading, open]);
+  }, [messages.length, loading, open]);
 
-  // Focus vào ô nhập khi mở; Esc để đóng
+  
   useEffect(() => {
     if (!open) return;
     oNhapRef.current?.focus();
@@ -110,6 +100,9 @@ function ChatbotInner() {
 
   const themTinNhan = (msg) =>
     setMessages((prev) => [...prev, { id: idRef.current++, time: gio(), ...msg }]);
+
+  const capNhatPhieu = (id, phieu) =>
+    setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, phieu } : m)));
 
   async function gui(noiDung) {
     const text = (noiDung ?? input).trim();
@@ -125,7 +118,7 @@ function ChatbotInner() {
     try {
       const res = await fetch(ENDPOINT, {
         method: "POST",
-        credentials: "include", // gửi kèm session nếu bệnh nhân đã đăng nhập
+        credentials: "include", 
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ noiDungTrieuChung: text }),
         signal: controller.signal,
@@ -144,7 +137,7 @@ function ChatbotInner() {
         });
       } else {
         const { text: traLoi, chuyenKhoa, maChuyenKhoa, bacSi } = docPhanHoi(data);
-        themTinNhan({ role: "ai", text: traLoi, chuyenKhoa, maChuyenKhoa, bacSi });
+        themTinNhan({ role: "ai", text: traLoi, chuyenKhoa, maChuyenKhoa, bacSi, trieuChung: text });
       }
     } catch (err) {
       if (err?.name === "AbortError") return; // widget đã bị gỡ, bỏ qua
@@ -192,6 +185,7 @@ function ChatbotInner() {
             {messages.map((m) => (
               <div key={m.id} className={`cb-row cb-${m.role}`}>
                 <div className={`cb-bubble${m.error ? " cb-error" : ""}`}>
+              
                   <p>{m.text}</p>
                   {m.chuyenKhoa && (
                     <div className="cb-tag">Chuyên khoa gợi ý: {m.chuyenKhoa}</div>
@@ -204,17 +198,35 @@ function ChatbotInner() {
                           <div className="cb-doc-name">{[bs.hocVi, bs.tenBacSi].filter(Boolean).join(" ")}</div>
                           <div className="cb-slots">
                             {bs.khungGio.map((kg) => (
-                              <a
+                              <button
+                                type="button"
                                 key={`${kg.ngay}-${kg.gio}`}
                                 className="cb-slot"
-                                href={linkDatLich(m.maChuyenKhoa, bs.maBacSi, kg)}
+                                aria-pressed={m.phieu?.kg === kg}
+                                disabled={["dangGui", "thanhCong"].includes(m.phieu?.trangThai)}
+                                onClick={() =>
+                                  capNhatPhieu(m.id, {
+                                    bs,
+                                    kg,
+                                    lyDo: m.phieu?.lyDo ?? (m.trieuChung || "").slice(0, 500),
+                                  })
+                                }
                               >
                                 {nhanKhungGio(kg)}
-                              </a>
+                              </button>
                             ))}
                           </div>
                         </div>
                       ))}
+                      {m.phieu && (
+                        <DatLichTrongChat
+                          apiBase={API_BASE}
+                          daDangNhap={Boolean(user)}
+                          phieu={m.phieu}
+                          maChuyenKhoa={m.maChuyenKhoa}
+                          onChange={(phieu) => capNhatPhieu(m.id, phieu)}
+                        />
+                      )}
                       <a className="cb-more" href={linkDatLich(m.maChuyenKhoa)}>
                         Xem thêm lịch khác
                       </a>
